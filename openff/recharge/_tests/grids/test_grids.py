@@ -30,6 +30,31 @@ class TestLatticeGridSettings:
 
         assert numpy.isclose(LatticeGridSettings(spacing=value).spacing_quantity, value)
 
+    @pytest.mark.parametrize(
+        "inner_vdw_scale, outer_vdw_scale",
+        [
+            (2.0, 1.4),
+            (1.4, 1.4),
+            (3.0, 2.0),
+        ],
+    )
+    def test_validate_vdw_scale_bounds_invalid(self, inner_vdw_scale, outer_vdw_scale):
+        from openff.recharge._pydantic import ValidationError
+
+        with pytest.raises(
+            ValidationError,
+            match="inner_vdw_scale.*must be strictly less than.*outer_vdw_scale",
+        ):
+            LatticeGridSettings(
+                inner_vdw_scale=inner_vdw_scale,
+                outer_vdw_scale=outer_vdw_scale,
+            )
+
+    def test_validate_vdw_scale_bounds_valid(self):
+        settings = LatticeGridSettings(inner_vdw_scale=1.4, outer_vdw_scale=2.0)
+        assert settings.inner_vdw_scale == 1.4
+        assert settings.outer_vdw_scale == 2.0
+
 
 class TestMSKGridSettings:
     @pytest.mark.parametrize(

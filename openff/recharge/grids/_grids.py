@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Literal
 import numpy
 from openff.units import Quantity, unit
 
-from openff.recharge._pydantic import BaseModel, Field
+from openff.recharge._pydantic import BaseModel, Field, model_validator
 from openff.recharge.utilities.pydantic import wrapped_float_validator
 from openff.recharge.utilities.toolkits import VdWRadiiType, compute_vdw_radii
 
@@ -43,6 +43,14 @@ class LatticeGridSettings(BaseModel):
         return self.spacing * unit.angstrom
 
     _validate_spacing = wrapped_float_validator("spacing", unit.angstrom)
+
+    @model_validator(mode="after")
+    def _validate_vdw_scale_bounds(self) -> "LatticeGridSettings":
+        if self.inner_vdw_scale >= self.outer_vdw_scale:
+            raise ValueError(
+                "`inner_vdw_scale` must be strictly less than `outer_vdw_scale`."
+            )
+        return self
 
 
 class MSKGridSettings(BaseModel):

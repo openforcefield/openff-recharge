@@ -5,6 +5,7 @@ from pydantic import (
     PositiveFloat,
     ValidationError,
     constr,
+    model_validator,
     validator,
 )
 
@@ -15,5 +16,6 @@ __all__ = (
     "PositiveFloat",
     "ValidationError",
     "constr",
+    "model_validator",
     "validator",
 )
